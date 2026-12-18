@@ -86,9 +86,24 @@ class BigramLanguageModel(nn.Module):
 import torch
 import torch.nn.functional as F
 
-def generate(model, idx, max_new_tokens, block_size, generator=None):
+
+@torch.inference_mode()
+def generate(
+    model: nn.Module,
+    idx: Tensor,
+    max_new_tokens: int,
+    block_size: int,
+    generator: Generator | None = None,
+):
     """Append max_new_tokens sampled tokens to idx (B, T), cropping the context to block_size."""
-    pass
+
+    for _ in range(max_new_tokens):
+        idx_cond = idx[:, -block_size:]
+        logits, _ = model(idx_cond)
+        probs = F.softmax(logits[:, -1, :], dim=-1)
+        idx_next = torch.multinomial(probs, num_samples=1, generator=generator)
+        idx = torch.cat((idx, idx_next), dim=1)
+    return idx
 
 # Step 5 - train (not yet solved)
 # TODO: implement
