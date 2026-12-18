@@ -56,11 +56,39 @@ def get_batch(data: Tensor, block_size: int, batch_size: int, generator: Generat
     buf = torch.index_select(win, 0, offsets)
     return buf[:, :-1], buf[:, 1:]
 
-# Step 3 - BigramLanguageModel (not yet solved)
-# TODO: implement
+# Step 3 - BigramLanguageModel
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
 
-# Step 4 - generate (not yet solved)
-# TODO: implement
+
+class BigramLanguageModel(nn.Module):
+
+    def __init__(self, vocab_size: int):
+        """One embedding table: row i holds the logits for the token after token i."""
+
+        super().__init__()
+
+        self.token_embedding_table = nn.Embedding(vocab_size, vocab_size)
+
+    def forward(self, idx: Tensor, targets: Tensor | None = None):
+        """Return (logits of shape (B, T, vocab_size), loss or None)."""
+
+        logits = self.token_embedding_table(idx)
+
+        if targets is None:
+            return logits, None
+
+        loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), targets.reshape(-1))
+        return logits, loss
+
+# Step 4 - generate
+import torch
+import torch.nn.functional as F
+
+def generate(model, idx, max_new_tokens, block_size, generator=None):
+    """Append max_new_tokens sampled tokens to idx (B, T), cropping the context to block_size."""
+    pass
 
 # Step 5 - train (not yet solved)
 # TODO: implement
