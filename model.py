@@ -52,7 +52,8 @@ def get_batch(data: Tensor, block_size: int, batch_size: int, generator: Generat
     """Random (batch_size, block_size) chunks x of data and their next-token targets y."""
 
     offsets = torch.randint(len(data) - block_size, (batch_size,), generator=generator)
-    buf = data[offsets[:, None] + torch.arange(block_size + 1)]
+    win = data.unfold(0, block_size + 1, 1)
+    buf = torch.index_select(win, 0, offsets)
     return buf[:, :-1], buf[:, 1:]
 
 # Step 3 - BigramLanguageModel (not yet solved)
