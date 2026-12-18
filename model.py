@@ -43,8 +43,17 @@ def load_data(train_frac: float = 0.9):
     n = int(train_frac * len(data))
     return chars, encode, decode, data[:n], data[n:]
 
-# Step 2 - get_batch (not yet solved)
-# TODO: implement
+# Step 2 - get_batch
+import torch
+from torch import Generator, Tensor
+
+
+def get_batch(data: Tensor, block_size: int, batch_size: int, generator: Generator | None = None):
+    """Random (batch_size, block_size) chunks x of data and their next-token targets y."""
+
+    offsets = torch.randint(len(data) - block_size, (batch_size,), generator=generator)
+    buf = data[offsets[:, None] + torch.arange(block_size + 1)]
+    return buf[:, :-1], buf[:, 1:]
 
 # Step 3 - BigramLanguageModel (not yet solved)
 # TODO: implement
