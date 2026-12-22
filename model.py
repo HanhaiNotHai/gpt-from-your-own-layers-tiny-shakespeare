@@ -131,8 +131,35 @@ def train(
         losses.append(loss.item())
     return losses
 
-# Step 6 - estimate_loss (not yet solved)
-# TODO: implement
+# Step 6 - estimate_loss
+import torch
+
+
+@torch.inference_mode()
+def estimate_loss(
+    model: nn.Module,
+    splits: dict[str, Tensor],
+    block_size: int,
+    batch_size: int,
+    eval_iters: int,
+    generator: Generator | None = None,
+):
+    """Mean loss over eval_iters batches for each named split, in evaluation mode, as floats."""
+
+    model.eval()
+
+    splits_loss = dict()
+    for name, data in splits.items():
+        l = 0.0
+        for _ in range(eval_iters):
+            xb, yb = get_batch(data, block_size, batch_size, generator)
+            logits, loss = model(xb, yb)
+            l += loss.item()
+        splits_loss[name] = l / eval_iters
+
+    model.train()
+
+    return splits_loss
 
 # Step 7 - average_past (not yet solved)
 # TODO: implement
