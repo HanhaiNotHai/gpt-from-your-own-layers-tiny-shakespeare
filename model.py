@@ -105,8 +105,31 @@ def generate(
         idx = torch.cat((idx, idx_next), dim=1)
     return idx
 
-# Step 5 - train (not yet solved)
-# TODO: implement
+# Step 5 - train
+import torch
+
+
+def train(
+    model: nn.Module,
+    data: Tensor,
+    block_size: int,
+    batch_size: int,
+    steps: int,
+    lr: float = 1e-3,
+    generator: Generator | None = None,
+):
+    """AdamW training on random batches; returns each step's loss as a float."""
+
+    optimizer = torch.optim.AdamW(model.parameters(), lr)
+    losses = []
+    for _ in range(steps):
+        xb, yb = get_batch(data, block_size, batch_size, generator)
+        logits, loss = model(xb, yb)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        losses.append(loss.item())
+    return losses
 
 # Step 6 - estimate_loss (not yet solved)
 # TODO: implement
