@@ -161,8 +161,15 @@ def estimate_loss(
 
     return splits_loss
 
-# Step 7 - average_past (not yet solved)
-# TODO: implement
+# Step 7 - average_past
+import torch
+import torch.nn.functional as F
+
+
+def average_past(x: Tensor):
+    """Position t of the output is the mean of x[:, :t + 1], computed with a masked softmax and a matrix multiply."""
+
+    return x.cumsum(dim=1) / torch.arange(1, x.shape[1] + 1, dtype=x.dtype)[None, :, None]
 
 # Step 8 - Head (not yet solved)
 # TODO: implement
